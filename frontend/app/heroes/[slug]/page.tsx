@@ -64,7 +64,10 @@ export default async function HeroDetailPage({ params }: PageProps) {
     );
   }
 
-  const hero = heroRes.value.data;
+  // Unwrap: backend returns { status, data: {...hero} }
+  // Guard against stale double-nested cache: { data: { data: {...} } }
+  const raw = heroRes.value.data as Record<string, unknown>;
+  const hero = ('name' in raw ? raw : (raw.data as Record<string, unknown>)) as typeof heroRes.value.data;
   const builds = buildsRes.status === 'fulfilled' ? buildsRes.value.data : [];
   const counters = countersRes.status === 'fulfilled' ? countersRes.value.data : [];
 
@@ -169,8 +172,8 @@ export default async function HeroDetailPage({ params }: PageProps) {
         <section>
           <h2 className="text-xl font-bold text-white mb-4">Skills</h2>
           <div className="space-y-3">
-            {hero.skills.map((skill) => (
-              <div key={skill.type} className="rounded-xl bg-gray-800 border border-gray-700/50 p-4 flex gap-4">
+            {hero.skills.map((skill, i) => (
+              <div key={`${skill.type}-${i}`} className="rounded-xl bg-gray-800 border border-gray-700/50 p-4 flex gap-4">
                 {skill.icon_url && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={skill.icon_url} alt={skill.name} className="w-12 h-12 rounded-lg object-cover shrink-0" />
@@ -181,9 +184,9 @@ export default async function HeroDetailPage({ params }: PageProps) {
                     <Badge label={skill.type.replace('_', ' ')} className="capitalize text-xs" />
                   </div>
                   <p className="text-gray-400 text-sm leading-relaxed">{skill.description}</p>
-                  {skill.cooldown && skill.cooldown.length > 0 && (
+                  {skill.cooldown && skill.cooldown !== 'null' && (
                     <p className="text-xs text-gray-500 mt-1">
-                      Cooldown: {skill.cooldown.join(' / ')}s
+                      Cooldown: {Array.isArray(skill.cooldown) ? skill.cooldown.join(' / ') : skill.cooldown}s
                     </p>
                   )}
                 </div>

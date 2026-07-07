@@ -16,7 +16,12 @@ export async function apiFetch<T>(
     ...options,
   });
   if (!res.ok) {
-    const msg = await res.text().catch(() => res.statusText);
+    const text = await res.text().catch(() => res.statusText);
+    let msg = text;
+    try {
+      const json = JSON.parse(text);
+      msg = json.error ?? json.message ?? text;
+    } catch { /* not JSON */ }
     throw new ApiError(res.status, msg);
   }
   return res.json();

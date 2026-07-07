@@ -22,10 +22,7 @@ class TierListController extends Controller
         try {
             $result = $this->api->getTierList($request->get('rank', 'all'));
 
-            return response()->json([
-                'data'   => $result,
-                'status' => 'ok',
-            ]);
+            return response()->json(array_merge(['status' => 'ok'], $result));
         } catch (ExternalApiException $e) {
             return response()->json(['error' => $e->getMessage()], $e->getStatusCode());
         }

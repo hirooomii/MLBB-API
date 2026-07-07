@@ -24,10 +24,7 @@ class HeroController extends Controller
                 $request->only(['lang', 'size', 'page', 'role', 'lane'])
             );
 
-            return response()->json([
-                'data'   => $result,
-                'status' => 'ok',
-            ]);
+            return response()->json(array_merge(['status' => 'ok'], $result));
         } catch (ExternalApiException $e) {
             return response()->json(['error' => $e->getMessage()], $e->getStatusCode());
         }
@@ -40,19 +37,12 @@ class HeroController extends Controller
     {
         try {
             $result = $this->api->getHeroDetail($slug);
-
-            return response()->json([
-                'data'   => $result,
-                'status' => 'ok',
-            ]);
+            return response()->json(array_merge(['status' => 'ok'], $result));
         } catch (ExternalApiException $e) {
             return response()->json(['error' => $e->getMessage()], $e->getStatusCode());
         }
     }
 
-    /**
-     * GET /api/heroes/{slug}/stats
-     */
     public function stats(Request $request, string $slug): JsonResponse
     {
         try {
@@ -61,28 +51,17 @@ class HeroController extends Controller
                 $request->get('rank', 'all'),
                 (int) $request->get('days', 7)
             );
-
-            return response()->json([
-                'data'   => $result,
-                'status' => 'ok',
-            ]);
+            return response()->json(array_merge(['status' => 'ok'], $result));
         } catch (ExternalApiException $e) {
             return response()->json(['error' => $e->getMessage()], $e->getStatusCode());
         }
     }
 
-    /**
-     * GET /api/heroes/{slug}/counters
-     */
     public function counters(string $slug): JsonResponse
     {
         try {
             $result = $this->api->getHeroCounters($slug);
-
-            return response()->json([
-                'data'   => $result,
-                'status' => 'ok',
-            ]);
+            return response()->json(array_merge(['status' => 'ok'], $result));
         } catch (ExternalApiException $e) {
             return response()->json(['error' => $e->getMessage()], $e->getStatusCode());
         }
@@ -95,26 +74,8 @@ class HeroController extends Controller
     public function synergies(string $slug): JsonResponse
     {
         try {
-            $result = $this->api->getHeroCounters($slug);
-
-            // The compatibility endpoint returns counters and synergies mixed.
-            // Filter for entries flagged as synergy/partner type.
-            $synergies = $result;
-            if (isset($result['data']) && is_array($result['data'])) {
-                $synergies = array_merge($result, [
-                    'data' => array_values(
-                        array_filter($result['data'], function ($item) {
-                            $type = strtolower((string) ($item['type'] ?? $item['relationship'] ?? ''));
-                            return in_array($type, ['synergy', 'partner', 'good_with', 'good with'], true);
-                        })
-                    ),
-                ]);
-            }
-
-            return response()->json([
-                'data'   => $synergies,
-                'status' => 'ok',
-            ]);
+            $result = $this->api->getHeroSynergies($slug);
+            return response()->json(array_merge(['status' => 'ok'], $result));
         } catch (ExternalApiException $e) {
             return response()->json(['error' => $e->getMessage()], $e->getStatusCode());
         }

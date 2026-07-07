@@ -53,11 +53,23 @@ export default function PlayersPage() {
         </div>
       ) : (
         <>
-          <div className="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-8">
+          {/* Maintenance notice */}
+          <div className="rounded-xl bg-yellow-500/10 border border-yellow-500/30 p-5 mb-8 flex items-start gap-3">
+            <span className="text-yellow-400 text-lg shrink-0">⚠</span>
+            <div>
+              <p className="text-yellow-300 font-semibold text-sm">Player Search Temporarily Unavailable</p>
+              <p className="text-gray-400 text-sm mt-1">
+                The external MLBB player API (<code className="text-gray-300 bg-gray-800 px-1 rounded">openmlbb.fastapicloud.dev</code>) is currently down.
+                Player search will be restored automatically once the API comes back online.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-gray-800 rounded-xl border border-gray-700 p-6 mb-8 opacity-50 pointer-events-none select-none">
             <PlayerSearchForm onSearch={handleSearch} isLoading={isLoading} />
           </div>
 
-          {error && (
+          {error && !error.toLowerCase().includes('unavailable') && !error.toLowerCase().includes('down') && (
             <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-4 mb-6">
               <p className="text-red-400 text-sm">{error}</p>
             </div>
